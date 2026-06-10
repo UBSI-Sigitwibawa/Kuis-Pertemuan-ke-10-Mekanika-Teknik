@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuis Mekanika Teknik – Gerak Rotasi & Kesetimbangan Benda Tegar</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --navy: #0a0f1e;
+    --navy2: #0f1729;
+    --panel: #131d35;
+    --panel2: #1a2540;
+    --border: #1e2f50;
+    --accent: #f5c518;
+    --accent2: #ff7b00;
+    --cyan: #00d4ff;
+    --green: #00e676;
+    --red: #ff4444;
+    --text: #e8edf5;
+    --text2: #8fa3c0;
+    --text3: #4a6080;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--navy);
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── GRID BACKGROUND ─── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; padding: 24px 16px 60px; }
+
+  /* ─── HEADER ─── */
+  .header {
+    text-align: center;
+    padding: 40px 20px 32px;
+    margin-bottom: 32px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--panel);
+    position: relative;
+    overflow: hidden;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--accent2), var(--accent), var(--cyan));
+  }
+  .header-badge {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--cyan);
+    background: rgba(0,212,255,0.1);
+    border: 1px solid rgba(0,212,255,0.3);
+    padding: 4px 12px;
+    border-radius: 4px;
+    margin-bottom: 16px;
+  }
+  .header h1 {
+    font-size: clamp(20px, 4vw, 28px);
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 8px;
+  }
+  .header h1 span { color: var(--accent); }
+  .header p {
+    color: var(--text2);
+    font-size: 14px;
+  }
+  .meta-row {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+  .meta-item {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text2);
+  }
+  .meta-item span { color: var(--accent); font-weight: 600; }
+
+  /* ─── IDENTITY FORM ─── */
+  #identityScreen {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 36px 32px;
+  }
+  .form-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .form-subtitle {
+    color: var(--text2);
+    font-size: 13px;
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.full { grid-column: 1 / -1; }
+  label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text2);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  input, select {
+    background: var(--navy2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 14px;
+    padding: 12px 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  input:focus, select:focus { border-color: var(--cyan); }
+  select option { background: var(--navy2); }
+
+  .warning-box {
+    margin-top: 20px;
+    padding: 14px 16px;
+    background: rgba(255,123,0,0.1);
+    border: 1px solid rgba(255,123,0,0.3);
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--accent2);
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .warning-box .icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+  .btn-start {
+    margin-top: 24px;
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    border: none;
+    border-radius: 8px;
+    color: #0a0f1e;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+  .btn-start:hover { opacity: 0.92; transform: translateY(-1px); }
+  .btn-start:active { transform: translateY(0); }
+
+  /* ─── BLOCKED SCREEN ─── */
+  #blockedScreen {
+    display: none;
+    background: var(--panel);
+    border: 1px solid rgba(255,68,68,0.4);
+    border-radius: 12px;
+    padding: 60px 32px;
+    text-align: center;
+  }
+  .blocked-icon { font-size: 56px; margin-bottom: 20px; }
+  .blocked-title { font-size: 22px; font-weight: 700; color: var(--red); margin-bottom: 12px; }
+  .blocked-msg { color: var(--text2); font-size: 14px; line-height: 1.6; }
+
+  /* ─── QUIZ SCREEN ─── */
+  #quizScreen { display: none; }
+
+  /* Timer */
+  .quiz-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 20px;
+    margin-bottom: 20px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .student-info-bar {
+    font-size: 13px;
+    color: var(--text2);
+  }
+  .student-info-bar strong { color: var(--text); }
+  .timer-box {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .timer-box .t-label { font-size: 11px; color: var(--text3); letter-spacing: 1px; }
+  .timer-box.urgent { color: var(--red); animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.6} }
+
+  /* Progress */
+  .progress-bar-wrap {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 20px;
+    margin-bottom: 20px;
+  }
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text2);
+    margin-bottom: 10px;
+  }
+  .progress-track {
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    border-radius: 3px;
+    transition: width 0.4s ease;
+  }
+
+  /* Dot Navigator */
+  .dot-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 20px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .dot {
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--panel2);
+    color: var(--text2);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .dot:hover { border-color: var(--cyan); color: var(--cyan); }
+  .dot.answered { background: rgba(245,197,24,0.15); border-color: var(--accent); color: var(--accent); }
+  .dot.current { background: var(--cyan); border-color: var(--cyan); color: var(--navy); }
+  .dot.answered.current { background: var(--accent); border-color: var(--accent); color: var(--navy); }
+
+  /* Question Card */
+  .q-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    margin-bottom: 20px;
+  }
+  .q-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--cyan);
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+  }
+  .q-text {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.6;
+    margin-bottom: 22px;
+  }
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+    background: var(--navy2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .option:hover { border-color: var(--accent2); background: rgba(255,123,0,0.05); }
+  .option.selected { border-color: var(--accent); background: rgba(245,197,24,0.08); }
+  .opt-letter {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+  .option.selected .opt-letter { background: var(--accent); border-color: var(--accent); color: var(--navy); }
+  .opt-text { font-size: 14px; line-height: 1.5; padding-top: 4px; }
+
+  /* Nav Buttons */
+  .q-nav {
+    display: flex;
+    gap: 10px;
+    justify-content: space-between;
+  }
+  .btn-nav {
+    padding: 12px 24px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-nav:hover { border-color: var(--cyan); color: var(--cyan); }
+  .btn-nav.primary {
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    border-color: transparent;
+    color: var(--navy);
+  }
+  .btn-nav.primary:hover { opacity: 0.9; }
+  .btn-nav:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  /* ─── RESULT SCREEN ─── */
+  #resultScreen { display: none; }
+
+  .result-hero {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 40px 32px;
+    text-align: center;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .result-hero::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--accent2), var(--accent), var(--cyan));
+  }
+  .score-ring {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    border: 4px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 24px;
+    position: relative;
+  }
+  .score-ring.pass { border-color: var(--green); box-shadow: 0 0 30px rgba(0,230,118,0.2); }
+  .score-ring.fail { border-color: var(--red); box-shadow: 0 0 30px rgba(255,68,68,0.2); }
+  .score-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 40px;
+    font-weight: 700;
+  }
+  .score-num.pass { color: var(--green); }
+  .score-num.fail { color: var(--red); }
+  .score-label { font-size: 12px; color: var(--text3); letter-spacing: 1px; }
+  .result-verdict { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+  .result-sub { color: var(--text2); font-size: 14px; margin-bottom: 24px; }
+  .result-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .stat-box {
+    background: var(--navy2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 12px;
+    text-align: center;
+  }
+  .stat-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .stat-val.correct { color: var(--green); }
+  .stat-val.wrong { color: var(--red); }
+  .stat-val.score { color: var(--accent); }
+  .stat-lbl { font-size: 12px; color: var(--text3); }
+
+  .btn-pdf {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    margin-top: 20px;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    border: none;
+    border-radius: 8px;
+    color: var(--navy);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .btn-pdf:hover { opacity: 0.9; }
+
+  /* Review Section */
+  .review-section { margin-top: 28px; }
+  .review-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .review-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 12px;
+  }
+  .review-card.correct-card { border-left: 3px solid var(--green); }
+  .review-card.wrong-card { border-left: 3px solid var(--red); }
+  .review-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .review-qnum {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text3);
+  }
+  .badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 0.5px;
+  }
+  .badge.correct { background: rgba(0,230,118,0.15); color: var(--green); }
+  .badge.wrong { background: rgba(255,68,68,0.15); color: var(--red); }
+  .review-q { font-size: 14px; font-weight: 600; margin-bottom: 10px; line-height: 1.5; }
+  .review-ans { font-size: 13px; color: var(--text2); margin-bottom: 6px; }
+  .review-ans span { font-weight: 600; }
+  .review-ans .correct-ans { color: var(--green); }
+  .review-ans .wrong-ans { color: var(--red); }
+  .review-explain {
+    font-size: 13px;
+    color: var(--text2);
+    background: var(--navy2);
+    border-radius: 6px;
+    padding: 12px;
+    margin-top: 10px;
+    line-height: 1.6;
+    border-left: 2px solid var(--accent2);
+  }
+
+  @media (max-width: 600px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .result-stats { grid-template-columns: 1fr 1fr; }
+    .q-nav { flex-wrap: wrap; }
+    .btn-nav { flex: 1; min-width: 120px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-badge">PERTEMUAN KE-10 · MEKANIKA TEKNIK</div>
+    <h1>Gerak Rotasi & Kesetimbangan<br><span>Benda Tegar</span></h1>
+    <p> Pemahaman Aplikasi Penting dalam Teknik Industri </p>
+    <div class="meta-row">
+      <div class="meta-item">Soal: <span>30</span></div>
+      <div class="meta-item">Waktu: <span>15 menit</span></div>
+      <div class="meta-item">Percobaan: <span>1×</span></div>
+    </div>
+  </div>
+
+  <!-- BLOCKED -->
+  <div id="blockedScreen">
+    <div class="blocked-icon">🔒</div>
+    <div class="blocked-title">Kuis Telah Dikerjakan</div>
+    <div class="blocked-msg">
+      Kuis ini hanya dapat dikerjakan satu kali.<br>
+      NIM <strong id="blockedNIM"></strong> telah menyelesaikan kuis ini.<br><br>
+      Hubungi dosen Anda jika ada kendala.
+    </div>
+  </div>
+
+  <!-- IDENTITY FORM -->
+  <div id="identityScreen">
+    <div class="form-title">Identitas Mahasiswa</div>
+    <div class="form-subtitle">Isi data dengan benar. Kuis hanya dapat dikerjakan <strong>satu kali</strong> per NIM.</div>
+    <div class="form-grid">
+      <div class="form-group full">
+        <label>Nama Lengkap</label>
+        <input type="text" id="inputNama" placeholder="Masukkan nama lengkap">
+      </div>
+      <div class="form-group">
+        <label>NIM</label>
+        <input type="text" id="inputNIM" placeholder="Nomor Induk Mahasiswa">
+      </div>
+      <div class="form-group">
+        <label>Kelas</label>
+        <input type="text" id="inputKelas" placeholder="Contoh: 73.2A.24">
+      </div>
+      <div class="form-group">
+        <label>Tanggal</label>
+        <input type="date" id="inputTanggal">
+      </div>
+      <div class="form-group">
+        <label>Program Studi</label>
+        <select id="inputProdi">
+          <option value="">-- Pilih Prodi --</option>
+          <option>Teknik Industri</option>
+          <option>Teknik Mesin</option>
+          <option>Teknik Elektro</option>
+          <option>Teknik Informatika</option>
+          <option>Lainnya</option>
+        </select>
+      </div>
+    </div>
+    <div class="warning-box">
+      <span class="icon">⚠️</span>
+      <span>Kuis ini hanya bisa dikerjakan <strong>satu kali</strong>. Setelah memulai, tidak dapat diulang. Pastikan koneksi internet stabil sebelum mulai karena hasil akan diunduh otomatis dalam format PDF.</span>
+    </div>
+    <button class="btn-start" onclick="startQuiz()">Mulai Kuis →</button>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div id="quizScreen">
+    <div class="quiz-topbar">
+      <div class="student-info-bar">
+        <strong id="barNama">—</strong> · <span id="barNIM">—</span> · <span id="barKelas">—</span>
+      </div>
+      <div class="timer-box" id="timerBox">
+        <div>
+          <div class="t-label">SISA WAKTU</div>
+          <div id="timerDisplay">75:00</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="progress-bar-wrap">
+      <div class="progress-info">
+        <span>Soal <span id="progCurrent">1</span> dari 30</span>
+        <span><span id="progAnswered">0</span> terjawab</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="dot-grid" id="dotGrid"></div>
+
+    <div class="q-card" id="qCard">
+      <div class="q-num" id="qNum">SOAL 01 / 30</div>
+      <div class="q-text" id="qText"></div>
+      <div class="options" id="qOptions"></div>
+    </div>
+
+    <div class="q-nav">
+      <button class="btn-nav" id="btnPrev" onclick="navigate(-1)">← Sebelumnya</button>
+      <button class="btn-nav primary" id="btnNext" onclick="navigate(1)">Selanjutnya →</button>
+      <button class="btn-nav primary" id="btnSubmit" style="display:none" onclick="confirmSubmit()">Kumpulkan Kuis ✓</button>
+    </div>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div id="resultScreen">
+    <div class="result-hero">
+      <div class="score-ring" id="scoreRing">
+        <div class="score-num" id="scoreNum">—</div>
+        <div class="score-label">NILAI</div>
+      </div>
+      <div class="result-verdict" id="resultVerdict"></div>
+      <div class="result-sub" id="resultSub"></div>
+      <div class="result-stats">
+        <div class="stat-box">
+          <div class="stat-val correct" id="statCorrect">—</div>
+          <div class="stat-lbl">Benar</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val wrong" id="statWrong">—</div>
+          <div class="stat-lbl">Salah</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val score" id="statScore">—</div>
+          <div class="stat-lbl">Nilai Akhir</div>
+        </div>
+      </div>
+      <button class="btn-pdf" onclick="generatePDF()">⬇ Unduh Hasil & Pembahasan (PDF)</button>
+    </div>
+
+    <div class="review-section">
+      <div class="review-title">📋 Pembahasan Lengkap</div>
+      <div id="reviewContainer"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+//  QUESTION BANK
+// ══════════════════════════════════════════════════════════════
+const questions = [
+  {
+    q: "Dalam analogi gerak translasi ke rotasi, besaran manakah yang merupakan padanan dari 'Massa (m)' pada gerak rotasi?",
+    opts: ["Torsi (τ)", "Kecepatan Sudut (ω)", "Momen Inersia (I)", "Percepatan Sudut (α)"],
+    ans: 2,
+    explain: "Massa (m) pada translasi berperan sebagai ukuran kelembaman benda terhadap perubahan gerak lurus. Pada rotasi, padanannya adalah Momen Inersia (I) yang mengukur kelembaman benda terhadap perubahan gerak rotasi. Keduanya merupakan 'hambatan' terhadap perubahan gerak masing-masing."
+  },
+  {
+    q: "Satuan SI untuk pergeseran sudut (θ) adalah radian. Berapa derajat setara dengan 1 radian?",
+    opts: ["45,0°", "57,3°", "90,0°", "180,0°"],
+    ans: 1,
+    explain: "1 radian = 360°/(2π) = 360°/6,283 ≈ 57,3°. Radian adalah satuan sudut yang didefinisikan sebagai sudut pusat yang dibentuk oleh busur lingkaran sepanjang jari-jarinya."
+  },
+  {
+    q: "Sebuah motor conveyor berputar 120 radian dalam 20 detik. Berapakah kecepatan sudutnya (ω)?",
+    opts: ["2 rad/s", "4 rad/s", "6 rad/s", "8 rad/s"],
+    ans: 2,
+    explain: "ω = θ/t = 120 rad / 20 s = 6 rad/s. Kecepatan sudut adalah pergeseran sudut dibagi waktu, analog dengan kecepatan linear v = s/t pada translasi."
+  },
+  {
+    q: "Seorang teknisi menekan kunci pas sepanjang 0,4 m dengan gaya 150 N. Berapa torsi yang dihasilkan?",
+    opts: ["37,5 Nm", "60 Nm", "75 Nm", "150 Nm"],
+    ans: 1,
+    explain: "τ = F × r = 150 N × 0,4 m = 60 Nm. Torsi adalah hasil kali gaya dengan jarak (lengan momen) dari titik poros. Semakin panjang kunci pas, semakin besar torsi dengan gaya yang sama."
+  },
+  {
+    q: "Persamaan Hukum Newton untuk gerak rotasi adalah τ = I × α. Apa yang dimaksud dengan α dalam persamaan ini?",
+    opts: ["Kecepatan sudut", "Perpindahan sudut", "Percepatan sudut", "Frekuensi sudut"],
+    ans: 2,
+    explain: "α (alpha) adalah percepatan sudut, yaitu laju perubahan kecepatan sudut per satuan waktu (rad/s²). Ini adalah padanan dari percepatan linear (a) pada translasi. Persamaan τ = I × α adalah padanan rotasi dari F = m × a."
+  },
+  {
+    q: "Sebuah rotor motor memiliki momen inersia 8 kg·m². Rotor menerima torsi 40 Nm. Berapa percepatan sudutnya?",
+    opts: ["2 rad/s²", "5 rad/s²", "8 rad/s²", "320 rad/s²"],
+    ans: 1,
+    explain: "α = τ/I = 40 Nm / 8 kg·m² = 5 rad/s². Dari persamaan τ = I × α, jika torsi diketahui dan momen inersia diketahui, percepatan sudut dapat dihitung dengan membagi torsi dengan momen inersia."
+  },
+  {
+    q: "Apa definisi dari Benda Tegar (Rigid Body) dalam analisis mekanika industri?",
+    opts: [
+      "Benda yang terbuat dari baja atau logam keras",
+      "Benda yang dianggap tidak mengalami deformasi meskipun dikenai gaya",
+      "Benda yang bergerak dengan kecepatan konstan",
+      "Benda yang memiliki massa lebih dari 100 kg"
+    ],
+    ans: 1,
+    explain: "Benda Tegar adalah idealisasi di mana benda dianggap tidak mengalami perubahan bentuk (deformasi) meskipun dikenai gaya ekstrem. Asumsi ini menyederhanakan analisis mekanika. Contoh: struktur conveyor, tiang penyangga mesin, rak gudang, lengan robot, dan boom crane."
+  },
+  {
+    q: "Dua syarat kesetimbangan benda tegar adalah ΣF = 0 dan Στ = 0. Apa arti dari syarat ΣF = 0?",
+    opts: [
+      "Tidak ada momen yang memutar benda",
+      "Tidak ada pergeseran lurus (translasi) neto",
+      "Kecepatan benda sama dengan nol",
+      "Percepatan sudut benda sama dengan nol"
+    ],
+    ans: 1,
+    explain: "ΣF = 0 adalah syarat kesetimbangan translasi yang berarti jumlah semua gaya yang bekerja pada benda sama dengan nol, sehingga benda tidak mengalami percepatan linear. Ini disebut 'Kesetimbangan Translasi'. Sedangkan Στ = 0 adalah syarat kesetimbangan rotasi."
+  },
+  {
+    q: "Sebuah beban 4000 N diangkat forklift pada jarak 1,2 m dari roda depan (titik tumpu). Berapa torsi beban aktual terhadap titik tumpu?",
+    opts: ["3200 Nm", "4000 Nm", "4800 Nm", "5200 Nm"],
+    ans: 2,
+    explain: "τ = F × r = 4000 N × 1,2 m = 4800 Nm. Ini adalah momen beban yang cenderung memutar (menggulingkan) forklift ke depan. Agar forklift aman, momen penyeimbang (counterweight) harus sama atau lebih besar dari 4800 Nm."
+  },
+  {
+    q: "Pada sistem overhead crane, beban 10.000 N berada pada jarak 5 m dari fulcrum. Berapa besar momen beban?",
+    opts: ["2.000 Nm", "10.000 Nm", "50.000 Nm", "100.000 Nm"],
+    ans: 2,
+    explain: "Momen = F × r = 10.000 N × 5 m = 50.000 Nm. Prinsip ini sama dengan jungkat-jungkit: sistem crane senilai jutaan dolar mematuhi hukum fisika yang sama dengan prinsip tuas sederhana."
+  },
+  {
+    q: "Pada jungkat-jungkit, Beban A (600 N) berada di jarak 2 m dari fulcrum, dan Beban B (400 N) di sisi lain. Berapa jarak Beban B agar sistem seimbang?",
+    opts: ["1,5 m", "2,0 m", "3,0 m", "4,0 m"],
+    ans: 2,
+    explain: "Kesetimbangan rotasi: τ_kiri = τ_kanan → 600 × 2 = 400 × x → 1200 = 400x → x = 3 m. Prinsip tuas: beban yang lebih ringan harus berada lebih jauh dari fulcrum agar momen sama."
+  },
+  {
+    q: "Motor conveyor menghasilkan torsi 120 Nm. Diameter roller 0,5 m (jari-jari r = 0,25 m). Berapa gaya tangensial (gaya tarik) pada sabuk?",
+    opts: ["30 N", "240 N", "480 N", "600 N"],
+    ans: 2,
+    explain: "F = τ/r = 120 Nm / 0,25 m = 480 N. Gaya tangensial adalah gaya yang bekerja pada tepi roller dan menciptakan gaya tarik pada sabuk conveyor. Jika torsi terlalu kecil untuk beban, sabuk akan macet dan motor berisiko overheating."
+  },
+  {
+    q: "Manakah pernyataan yang BENAR tentang Momen Inersia (I)?",
+    opts: [
+      "Semakin besar I, semakin mudah benda diputar",
+      "I hanya bergantung pada massa benda, bukan distribusinya",
+      "Benda dengan I besar sangat sulit diputar atau dihentikan putarannya",
+      "I selalu konstan untuk semua bentuk benda dengan massa yang sama"
+    ],
+    ans: 2,
+    explain: "Momen Inersia (I) adalah ukuran kelembaman rotasi. Benda dengan I besar sangat sulit diputar atau dihentikan putarannya karena 'menahan' perubahan rotasi lebih kuat. I bergantung pada massa DAN distribusi massa terhadap sumbu rotasi (I = mr²). Contoh: flywheel mesin berat dan rotor motor industri memiliki I besar."
+  },
+  {
+    q: "Mengapa flywheel (roda gila) pada mesin industri dirancang dengan massa terdistribusi di bagian luar (rim)?",
+    opts: [
+      "Untuk mengurangi momen inersia agar mudah diputar",
+      "Untuk memaksimalkan momen inersia sehingga putaran lebih stabil",
+      "Untuk mengurangi torsi yang diperlukan",
+      "Untuk mempercepat percepatan sudut mesin"
+    ],
+    ans: 1,
+    explain: "Flywheel dirancang dengan massa di rim (tepi luar) untuk memaksimalkan momen inersia (I = mr², r besar → I besar). Momen inersia besar menyimpan energi rotasi lebih banyak dan menstabilkan putaran mesin dari fluktuasi torsi. Ini adalah aplikasi prinsip momen inersia tinggi dalam industri."
+  },
+  {
+    q: "Dalam konteks K3 (Keselamatan dan Kesehatan Kerja), mengapa mengangkat beban dengan tangan menjauhi tubuh berbahaya?",
+    opts: [
+      "Karena gaya gravitasi lebih besar jauh dari tubuh",
+      "Karena memperpanjang lengan tuas (r) sehingga torsi pada tulang belakang meningkat drastis",
+      "Karena otot tangan lebih lemah saat lengan terentang",
+      "Karena tekanan udara berbeda saat lengan terentang"
+    ],
+    ans: 1,
+    explain: "Tulang belakang berfungsi sebagai fulcrum. Saat beban dipegang jauh dari tubuh, r (jarak beban ke fulcrum) semakin besar, sehingga τ = F × r pada tulang belakang meningkat drastis. Ini meningkatkan risiko cedera punggung secara signifikan. Solusi K3: angkat beban dekat dengan tubuh untuk meminimalkan lengan momen."
+  },
+  {
+    q: "Pergeseran sudut Δθ dirumuskan sebagai:",
+    opts: ["Δθ = θ₁ + θ₂", "Δθ = θ₁ × θ₂", "Δθ = θ₂ - θ₁", "Δθ = θ₂ / θ₁"],
+    ans: 2,
+    explain: "Pergeseran sudut Δθ = θ₂ - θ₁, yaitu selisih posisi sudut akhir (θ₂) dikurangi posisi sudut awal (θ₁). Ini analog dengan pergeseran linear Δs = s₂ - s₁ pada gerak translasi."
+  },
+  {
+    q: "Pada gerak translasi, 'Gaya (F)' berfungsi menyebabkan percepatan linear. Pada gerak rotasi, padanan Gaya (F) adalah:",
+    opts: ["Kecepatan Sudut (ω)", "Momen Inersia (I)", "Percepatan Sudut (α)", "Torsi (τ)"],
+    ans: 3,
+    explain: "Torsi (τ) adalah padanan rotasi dari Gaya (F). Seperti gaya menyebabkan percepatan linear (F = ma), torsi menyebabkan percepatan sudut (τ = Iα). Torsi adalah 'kemampuan gaya untuk menghasilkan putaran'."
+  },
+  {
+    q: "Syarat kesetimbangan rotasi benda tegar adalah:",
+    opts: ["ΣF = ma", "Στ = Iα", "Στ = 0", "Στ = ΣF"],
+    ans: 2,
+    explain: "Syarat kesetimbangan rotasi adalah Στ = 0, artinya jumlah semua torsi yang bekerja pada benda sama dengan nol sehingga tidak ada putaran neto. Bersama dengan ΣF = 0 (kesetimbangan translasi), kedua syarat ini menjamin benda tegar berada dalam kesetimbangan sempurna."
+  },
+  {
+    q: "Sebuah motor menghasilkan torsi 200 Nm. Jika momen inersia rotor adalah 40 kg·m², berapa percepatan sudut yang dihasilkan?",
+    opts: ["0,5 rad/s²", "5 rad/s²", "8 rad/s²", "8000 rad/s²"],
+    ans: 1,
+    explain: "α = τ/I = 200 Nm / 40 kg·m² = 5 rad/s². Percepatan sudut berbanding lurus dengan torsi dan berbanding terbalik dengan momen inersia: α = τ/I. Momen inersia yang besar membutuhkan torsi lebih besar untuk percepatan yang sama."
+  },
+  {
+    q: "Jika sebuah sistem benda tegar memiliki ΣF ≠ 0 namun Στ = 0, apa yang terjadi?",
+    opts: [
+      "Benda diam sempurna (setimbang)",
+      "Benda berputar saja tanpa bergerak lurus",
+      "Benda bergerak lurus (translasi) tanpa berputar",
+      "Benda bergerak melingkar sempurna"
+    ],
+    ans: 2,
+    explain: "Jika ΣF ≠ 0, syarat kesetimbangan translasi tidak terpenuhi sehingga benda mengalami percepatan linear (bergerak lurus). Namun karena Στ = 0, tidak ada percepatan sudut (tidak berputar). Benda akan bertranslasi tanpa rotasi."
+  },
+  {
+    q: "Roller conveyor dengan diameter 1 m (r = 0,5 m) menerima torsi 300 Nm. Berapa gaya tangensial yang bekerja pada sabuk?",
+    opts: ["150 N", "300 N", "600 N", "1500 N"],
+    ans: 2,
+    explain: "F = τ/r = 300 Nm / 0,5 m = 600 N. Hubungan antara torsi dan gaya tangensial: τ = F × r, sehingga F = τ/r. Gaya tangensial ini yang mendorong sabuk conveyor untuk memindahkan material."
+  },
+  {
+    q: "Manakah yang BUKAN contoh komponen benda tegar dalam industri?",
+    opts: ["Struktur conveyor", "Tiang penyangga mesin", "Karet gelang yang diregangkan", "Boom crane"],
+    ans: 2,
+    explain: "Karet gelang yang diregangkan BUKAN benda tegar karena mengalami deformasi (perubahan bentuk) yang signifikan saat dikenai gaya. Benda tegar adalah benda yang dianggap tidak mengalami deformasi. Struktur conveyor, tiang penyangga mesin, dan boom crane semuanya diperlakukan sebagai benda tegar dalam analisis mekanika industri."
+  },
+  {
+    q: "Dalam sistem crane dengan prinsip pengungkit, mengapa counterweight (penyeimbang) ditempatkan di sisi berlawanan dari beban?",
+    opts: [
+      "Untuk menambah kecepatan angkat",
+      "Untuk menciptakan momen penyeimbang agar Στ = 0 (kesetimbangan rotasi)",
+      "Untuk mengurangi berat total crane",
+      "Untuk mempercepat motor crane"
+    ],
+    ans: 1,
+    explain: "Counterweight ditempatkan di sisi berlawanan untuk menciptakan momen yang berlawanan arah dengan momen beban. Tujuannya agar Στ = 0 (kesetimbangan rotasi terpenuhi), sehingga crane tidak terbalik. Prinsip ini sama persis dengan jungkat-jungkit: τ_kiri = τ_kanan untuk kesetimbangan."
+  },
+  {
+    q: "Hubungan antara jarak linear (s) dan sudut (θ) pada gerak melingkar dengan jari-jari r adalah:",
+    opts: ["s = θ/r", "s = r/θ", "s = r × θ", "s = r² × θ"],
+    ans: 2,
+    explain: "s = r × θ, di mana s adalah jarak linear (busur lingkaran), r adalah jari-jari, dan θ adalah sudut dalam radian. Ini adalah hubungan fundamental antara besaran linear dan sudut pada gerak melingkar."
+  },
+  {
+    q: "Sebuah lengan robot memerlukan presisi gerakan tinggi. Parameter manakah yang harus dihitung komputer secara real-time untuk memastikan gerak akurat?",
+    opts: [
+      "Hanya kecepatan sudut motor servo",
+      "Hanya momen inersia segmen lengan",
+      "Momen inersia dan torsi motor servo secara simultan",
+      "Hanya berat beban yang dibawa robot"
+    ],
+    ans: 2,
+    explain: "Lengan robot harus menghitung momen inersia DAN torsi motor servo secara simultan untuk memastikan: keseimbangan momen beban pada berbagai sudut, kecepatan sudut presisi (tanpa overshoot), dan efisiensi energi melalui gearbox. Ketidakakuratan salah satu parameter akan menyebabkan gerakan tidak presisi atau robot tidak stabil."
+  },
+  {
+    q: "Jika forklift mengangkat beban yang momen bebannya MELEBIHI momen penyeimbang (counterweight), apa yang akan terjadi?",
+    opts: [
+      "Forklift berhenti otomatis karena sensor keamanan",
+      "Forklift bergerak mundur untuk menyeimbangkan",
+      "Forklift akan terguling ke depan (tip-over)",
+      "Kecepatan forklift bertambah"
+    ],
+    ans: 2,
+    explain: "Jika momen beban > momen penyeimbang, syarat Στ = 0 tidak terpenuhi dan ada torsi neto yang memutar forklift ke depan. Ini menyebabkan forklift terguling ke depan (tip-over). Kondisi ini sangat berbahaya dan merupakan penyebab utama kecelakaan forklift di lingkungan industri."
+  },
+  {
+    q: "Satuan dari Torsi (τ) dalam sistem SI adalah:",
+    opts: ["kg·m/s²", "N/m", "N·m (Newton-meter)", "kg/m²"],
+    ans: 2,
+    explain: "Satuan Torsi adalah Newton-meter (N·m atau Nm). Ini berasal dari persamaan τ = F × r, di mana F dalam Newton (N) dan r dalam meter (m), sehingga τ = N × m = Nm. Jangan keliru dengan satuan energi Joule yang juga N·m tetapi berbeda secara fisika."
+  },
+  {
+    q: "Seorang mahasiswa Teknik Industri menemukan bahwa rak gudang dalam pabrik tidak stabil dan cenderung miring. Prinsip mekanika mana yang dilanggar?",
+    opts: [
+      "Hanya ΣF = 0 yang dilanggar",
+      "Hanya Στ = 0 yang dilanggar",
+      "Salah satu atau kedua syarat kesetimbangan (ΣF = 0 dan/atau Στ = 0) dilanggar",
+      "Prinsip kecepatan sudut dilanggar"
+    ],
+    ans: 2,
+    explain: "Rak yang tidak stabil dan miring berarti ada torsi neto yang tidak seimbang (Στ ≠ 0), yang melanggar syarat kesetimbangan rotasi. Bisa juga ΣF ≠ 0 jika pondasi tidak merata. Keduanya harus dipenuhi untuk stabilitas sempurna. Insinyur harus memastikan distribusi beban rak memenuhi kedua syarat kesetimbangan."
+  },
+  {
+    q: "Percepatan sudut (α) pada gerak rotasi adalah padanan dari percepatan linear (a) pada translasi. Satuan SI dari percepatan sudut adalah:",
+    opts: ["rad/s", "m/s²", "rad/s²", "rpm/s"],
+    ans: 2,
+    explain: "Percepatan sudut (α) memiliki satuan rad/s² (radian per detik kuadrat). Ini adalah laju perubahan kecepatan sudut per satuan waktu: α = Δω/Δt. Analog dengan percepatan linear a dalam m/s², percepatan sudut mengukur seberapa cepat kecepatan rotasi berubah."
+  },
+  {
+    q: "Manakah pernyataan yang PALING TEPAT tentang hubungan translasi dan rotasi dalam mekanika teknik?",
+    opts: [
+      "Gerak translasi dan rotasi menggunakan hukum fisika yang berbeda dan tidak berkaitan",
+      "Hukum fisika rotasi merupakan 'terjemahan' dari hukum translasi dengan besaran yang berbeda namun pola yang sama",
+      "Gerak rotasi lebih kompleks dan tidak dapat dianalisis dengan hukum Newton",
+      "Translasi selalu terjadi bersamaan dengan rotasi dan tidak bisa dipisahkan"
+    ],
+    ans: 1,
+    explain: "Gerak rotasi adalah 'terjemahan' (analogi) dari gerak translasi. Pola hukumnya SAMA (F=ma → τ=Iα), hanya besarannya yang berbeda: s↔θ, v↔ω, a↔α, m↔I, F↔τ. Memahami analogi ini adalah kunci pemahaman mekanika rotasi tanpa harus menghafal hukum baru."
+  },
+  {
+    q: "Dalam perancangan sistem conveyor industri, jika torsi motor terlalu kecil untuk beban yang ada, apa risiko yang paling langsung terjadi?",
+    opts: [
+      "Motor berputar terlalu cepat dan tidak terkontrol",
+      "Sabuk akan macet dan motor berisiko overheating",
+      "Momen inersia sistem meningkat drastis",
+      "Kesetimbangan rotasi terganggu secara permanen"
+    ],
+    ans: 1,
+    explain: "Jika torsi motor (τ = I × α) terlalu kecil untuk mengatasi beban, motor tidak dapat menghasilkan percepatan sudut yang cukup untuk memutar roller. Sabuk akan macet (berhenti bergerak), dan karena motor masih mengonsumsi daya listrik tanpa menghasilkan kerja mekanik, energi terbuang sebagai panas → motor overheating dan bisa rusak."
+  }
+];
+
+// ══════════════════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════════════════
+let student = {};
+let answers = new Array(30).fill(-1);
+let currentQ = 0;
+let timerInterval = null;
+let secondsLeft = 75 * 60;
+let submitted = false;
+
+// ══════════════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════════════
+window.onload = () => {
+  document.getElementById('inputTanggal').valueAsDate = new Date();
+  // Check localStorage for already-taken quiz
+  const existingNIM = localStorage.getItem('quiz_mekanik_p10_nim');
+  // Don't block on load; check on submit
+};
+
+function startQuiz() {
+  const nama = document.getElementById('inputNama').value.trim();
+  const nim = document.getElementById('inputNIM').value.trim();
+  const kelas = document.getElementById('inputKelas').value.trim();
+  const tanggal = document.getElementById('inputTanggal').value;
+  const prodi = document.getElementById('inputProdi').value;
+
+  if (!nama || !nim || !kelas || !tanggal || !prodi) {
+    alert('Harap lengkapi semua data identitas terlebih dahulu!');
+    return;
+  }
+
+  // Check if NIM already took the quiz
+  const key = `quiz_mekanik_p10_${nim}`;
+  if (localStorage.getItem(key)) {
+    document.getElementById('identityScreen').style.display = 'none';
+    document.getElementById('blockedScreen').style.display = 'block';
+    document.getElementById('blockedNIM').textContent = nim;
+    return;
+  }
+
+  student = { nama, nim, kelas, tanggal, prodi };
+
+  // Update UI
+  document.getElementById('barNama').textContent = nama;
+  document.getElementById('barNIM').textContent = nim;
+  document.getElementById('barKelas').textContent = kelas;
+
+  document.getElementById('identityScreen').style.display = 'none';
+  document.getElementById('quizScreen').style.display = 'block';
+
+  buildDotGrid();
+  renderQuestion(0);
+  startTimer();
+}
+
+// ══════════════════════════════════════════════════════════════
+//  TIMER
+// ══════════════════════════════════════════════════════════════
+function startTimer() {
+  timerInterval = setInterval(() => {
+    secondsLeft--;
+    const m = Math.floor(secondsLeft / 60);
+    const s = secondsLeft % 60;
+    document.getElementById('timerDisplay').textContent =
+      `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    if (secondsLeft <= 300) {
+      document.getElementById('timerBox').classList.add('urgent');
+    }
+    if (secondsLeft <= 0) {
+      clearInterval(timerInterval);
+      submitQuiz();
+    }
+  }, 1000);
+}
+
+// ══════════════════════════════════════════════════════════════
+//  DOT GRID
+// ══════════════════════════════════════════════════════════════
+function buildDotGrid() {
+  const grid = document.getElementById('dotGrid');
+  grid.innerHTML = '';
+  for (let i = 0; i < 30; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' current' : '');
+    d.textContent = String(i + 1).padStart(2, '0');
+    d.onclick = () => { currentQ = i; renderQuestion(i); };
+    grid.appendChild(d);
+  }
+}
+
+function updateDots() {
+  const dots = document.querySelectorAll('.dot');
+  dots.forEach((d, i) => {
+    d.className = 'dot';
+    if (answers[i] !== -1) d.classList.add('answered');
+    if (i === currentQ) d.classList.add('current');
+  });
+}
+
+// ══════════════════════════════════════════════════════════════
+//  RENDER QUESTION
+// ══════════════════════════════════════════════════════════════
+function renderQuestion(idx) {
+  const q = questions[idx];
+  document.getElementById('qNum').textContent = `SOAL ${String(idx+1).padStart(2,'0')} / 30`;
+  document.getElementById('qText').textContent = q.q;
+  document.getElementById('progCurrent').textContent = idx + 1;
+  document.getElementById('progAnswered').textContent = answers.filter(a => a !== -1).length;
+  document.getElementById('progressFill').style.width = `${(answers.filter(a => a !== -1).length / 30) * 100}%`;
+
+  const letters = ['A', 'B', 'C', 'D'];
+  const optsDiv = document.getElementById('qOptions');
+  optsDiv.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'option' + (answers[idx] === i ? ' selected' : '');
+    div.innerHTML = `<div class="opt-letter">${letters[i]}</div><div class="opt-text">${opt}</div>`;
+    div.onclick = () => selectAnswer(idx, i);
+    optsDiv.appendChild(div);
+  });
+
+  // Nav buttons
+  document.getElementById('btnPrev').disabled = idx === 0;
+  if (idx === 29) {
+    document.getElementById('btnNext').style.display = 'none';
+    document.getElementById('btnSubmit').style.display = 'block';
+  } else {
+    document.getElementById('btnNext').style.display = 'block';
+    document.getElementById('btnSubmit').style.display = 'none';
+  }
+
+  updateDots();
+}
+
+function selectAnswer(qIdx, optIdx) {
+  answers[qIdx] = optIdx;
+  renderQuestion(qIdx);
+}
+
+function navigate(dir) {
+  const next = currentQ + dir;
+  if (next >= 0 && next < 30) {
+    currentQ = next;
+    renderQuestion(next);
+  }
+}
+
+// ══════════════════════════════════════════════════════════════
+//  SUBMIT
+// ══════════════════════════════════════════════════════════════
+function confirmSubmit() {
+  const unanswered = answers.filter(a => a === -1).length;
+  let msg = 'Apakah Anda yakin ingin mengumpulkan kuis?';
+  if (unanswered > 0) msg += `\n\n⚠️ Masih ada ${unanswered} soal yang belum dijawab.`;
+  msg += '\n\nKuis hanya dapat dikerjakan SATU KALI dan tidak dapat diulang.';
+  if (confirm(msg)) submitQuiz();
+}
+
+function submitQuiz() {
+  if (submitted) return;
+  submitted = true;
+  clearInterval(timerInterval);
+
+  // Lock in localStorage
+  const key = `quiz_mekanik_p10_${student.nim}`;
+  localStorage.setItem(key, JSON.stringify({ nama: student.nama, tanggal: student.tanggal, nim: student.nim }));
+
+  // Calculate score
+  let correct = 0;
+  answers.forEach((ans, i) => { if (ans === questions[i].ans) correct++; });
+  const wrong = 30 - correct - answers.filter(a => a === -1).length;
+  const score = Math.round((correct / 30) * 100);
+  const pass = score >= 70;
+
+  document.getElementById('quizScreen').style.display = 'none';
+  document.getElementById('resultScreen').style.display = 'block';
+
+  // Score ring
+  const ring = document.getElementById('scoreRing');
+  ring.classList.add(pass ? 'pass' : 'fail');
+  document.getElementById('scoreNum').className = 'score-num ' + (pass ? 'pass' : 'fail');
+  document.getElementById('scoreNum').textContent = score;
+  document.getElementById('resultVerdict').textContent = pass ? '✅ LULUS' : '❌ TIDAK LULUS';
+  document.getElementById('resultSub').textContent = pass
+    ? `Selamat! Nilai Anda di atas KKM (70). Pertahankan prestasi ini.`
+    : `Nilai Anda di bawah KKM (70). Pelajari kembali materi Gerak Rotasi & Kesetimbangan Benda Tegar.`;
+  document.getElementById('statCorrect').textContent = correct;
+  document.getElementById('statWrong').textContent = wrong;
+  document.getElementById('statScore').textContent = score;
+
+  // Build review
+  buildReview();
+
+  // Store final result for PDF
+  window._quizResult = { correct, wrong, score, pass };
+}
+
+// ══════════════════════════════════════════════════════════════
+//  REVIEW
+// ══════════════════════════════════════════════════════════════
+function buildReview() {
+  const letters = ['A', 'B', 'C', 'D'];
+  const container = document.getElementById('reviewContainer');
+  container.innerHTML = '';
+  questions.forEach((q, i) => {
+    const userAns = answers[i];
+    const isCorrect = userAns === q.ans;
+    const card = document.createElement('div');
+    card.className = `review-card ${isCorrect ? 'correct-card' : 'wrong-card'}`;
+
+    let userAnsText = userAns === -1 ? '<em>Tidak dijawab</em>' : `${letters[userAns]}. ${q.opts[userAns]}`;
+    let correctAnsText = `${letters[q.ans]}. ${q.opts[q.ans]}`;
+
+    card.innerHTML = `
+      <div class="review-header">
+        <div class="review-qnum">SOAL ${String(i+1).padStart(2,'0')}</div>
+        <div class="badge ${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? '✓ BENAR' : '✗ SALAH'}</div>
+      </div>
+      <div class="review-q">${q.q}</div>
+      <div class="review-ans">Jawaban Anda: <span class="${isCorrect ? 'correct-ans' : 'wrong-ans'}">${userAnsText}</span></div>
+      ${!isCorrect ? `<div class="review-ans">Jawaban Benar: <span class="correct-ans">${correctAnsText}</span></div>` : ''}
+      <div class="review-explain">💡 <strong>Pembahasan:</strong> ${q.explain}</div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+// ══════════════════════════════════════════════════════════════
+//  PDF GENERATION
+// ══════════════════════════════════════════════════════════════
+async function generatePDF() {
+  const btn = document.querySelector('.btn-pdf');
+  btn.textContent = '⏳ Membuat PDF...';
+  btn.disabled = true;
+
+  try {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+    const W = 210, M = 18;
+    const letters = ['A', 'B', 'C', 'D'];
+    const { correct, wrong, score, pass } = window._quizResult;
+
+    // ── COVER PAGE ──
+    // Header bar
+    doc.setFillColor(10, 15, 30);
+    doc.rect(0, 0, 210, 297, 'F');
+
+    doc.setFillColor(20, 30, 60);
+    doc.rect(0, 0, 210, 50, 'F');
+    doc.setDrawColor(245, 197, 24);
+    doc.setLineWidth(1);
+    doc.line(0, 50, 210, 50);
+
+    doc.setTextColor(245, 197, 24);
+    doc.setFontSize(8);
+    doc.setFont('helvetica', 'bold');
+    doc.text('MEKANIKA TEKNIK · PERTEMUAN KE-10', M, 16);
+
+    doc.setTextColor(232, 237, 245);
+    doc.setFontSize(20);
+    doc.text('HASIL KUIS', M, 28);
+    doc.setFontSize(13);
+    doc.setTextColor(143, 163, 192);
+    doc.text('Gerak Rotasi & Kesetimbangan Benda Tegar', M, 37);
+    doc.text('Aplikasi Kritis dalam Teknik Industri', M, 45);
+
+    // Student info box
+    doc.setFillColor(19, 29, 53);
+    doc.setDrawColor(30, 47, 80);
+    doc.setLineWidth(0.3);
+    doc.roundedRect(M, 60, W - M*2, 65, 3, 3, 'FD');
+
+    doc.setTextColor(143, 163, 192);
+    doc.setFontSize(8);
+    doc.setFont('helvetica', 'normal');
+
+    const infoItems = [
+      ['NAMA LENGKAP', student.nama],
+      ['NIM', student.nim],
+      ['KELAS', student.kelas],
+      ['PROGRAM STUDI', student.prodi],
+      ['TANGGAL UJIAN', student.tanggal],
+    ];
+    infoItems.forEach(([label, val], i) => {
+      const y = 70 + i * 11;
+      doc.setTextColor(100, 120, 160);
+      doc.setFontSize(7);
+      doc.text(label, M + 6, y);
+      doc.setTextColor(232, 237, 245);
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'bold');
+      doc.text(val || '-', M + 6, y + 6);
+      doc.setFont('helvetica', 'normal');
+    });
+
+    // Score box
+    doc.setFillColor(pass ? 0 : 180, pass ? 40 : 20, pass ? 60 : 20);
+    doc.setFillColor(19, 29, 53);
+    doc.setDrawColor(pass ? 0 : 255, pass ? 230 : 68, pass ? 118 : 68);
+    doc.setLineWidth(0.5);
+    doc.roundedRect(M, 138, W - M*2, 55, 3, 3, 'FD');
+
+    doc.setTextColor(pass ? 0 : 255, pass ? 230 : 68, pass ? 118 : 68);
+    doc.setFontSize(36);
+    doc.setFont('helvetica', 'bold');
+    doc.text(String(score), 105, 163, { align: 'center' });
+
+    doc.setFontSize(11);
+    doc.text(pass ? 'LULUS' : 'TIDAK LULUS', 105, 175, { align: 'center' });
+
+    doc.setTextColor(143, 163, 192);
+    doc.setFontSize(9);
+    doc.setFont('helvetica', 'normal');
+    doc.text(`Benar: ${correct}  |  Salah: ${wrong}  |  KKM: 70`, 105, 184, { align: 'center' });
+
+    // ── REVIEW PAGES ──
+    questions.forEach((q, i) => {
+      doc.addPage();
+
+      // Dark background
+      doc.setFillColor(10, 15, 30);
+      doc.rect(0, 0, 210, 297, 'F');
+
+      // Header
+      doc.setFillColor(19, 29, 53);
+      doc.rect(0, 0, 210, 14, 'F');
+      doc.setTextColor(143, 163, 192);
+      doc.setFontSize(7);
+      doc.setFont('helvetica', 'normal');
+      doc.text(`PEMBAHASAN SOAL ${i+1}/30  ·  ${student.nama}  ·  ${student.nim}`, M, 9);
+
+      const userAns = answers[i];
+      const isCorrect = userAns === q.ans;
+
+      // Status badge
+      doc.setFillColor(isCorrect ? 0 : 80, isCorrect ? 50 : 10, isCorrect ? 20 : 10);
+      doc.setFillColor(19, 29, 53);
+      doc.setDrawColor(isCorrect ? 0 : 255, isCorrect ? 230 : 68, isCorrect ? 118 : 68);
+      doc.setLineWidth(0.4);
+      doc.roundedRect(M, 18, W - M*2, 10, 2, 2, 'FD');
+      doc.setTextColor(isCorrect ? 0 : 255, isCorrect ? 230 : 68, isCorrect ? 118 : 68);
+      doc.setFontSize(8);
+      doc.setFont('helvetica', 'bold');
+      doc.text(`SOAL ${String(i+1).padStart(2,'0')}  ·  ${isCorrect ? '✓ BENAR' : '✗ SALAH'}`, M + 4, 24.5);
+
+      // Question text
+      doc.setTextColor(232, 237, 245);
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'normal');
+      const qLines = doc.splitTextToSize(q.q, W - M*2);
+      let y = 36;
+      doc.text(qLines, M, y);
+      y += qLines.length * 5.5 + 6;
+
+      // Options
+      q.opts.forEach((opt, j) => {
+        const isUserChoice = userAns === j;
+        const isAnswer = q.ans === j;
+
+        if (isAnswer) {
+          doc.setFillColor(0, 40, 20);
+          doc.setDrawColor(0, 180, 100);
+        } else if (isUserChoice && !isCorrect) {
+          doc.setFillColor(60, 10, 10);
+          doc.setDrawColor(200, 60, 60);
+        } else {
+          doc.setFillColor(19, 29, 53);
+          doc.setDrawColor(30, 47, 80);
+        }
+        doc.setLineWidth(0.3);
+        const optLines = doc.splitTextToSize(`${letters[j]}. ${opt}`, W - M*2 - 8);
+        const boxH = Math.max(8, optLines.length * 5 + 4);
+        doc.roundedRect(M, y, W - M*2, boxH, 2, 2, 'FD');
+
+        doc.setTextColor(isAnswer ? 0 : (isUserChoice && !isCorrect) ? 255 : 200,
+                         isAnswer ? 200 : (isUserChoice && !isCorrect) ? 100 : 210,
+                         isAnswer ? 100 : (isUserChoice && !isCorrect) ? 100 : 230);
+        doc.setFontSize(9);
+        doc.text(optLines, M + 4, y + 5.5);
+        y += boxH + 3;
+      });
+
+      y += 4;
+      // User answer
+      doc.setFillColor(19, 29, 53);
+      doc.setDrawColor(245, 197, 24);
+      doc.setLineWidth(0.3);
+      const uText = userAns === -1 ? 'Tidak dijawab' : `${letters[userAns]}. ${q.opts[userAns]}`;
+      const ansLines = doc.splitTextToSize(`Jawaban Anda: ${uText}`, W - M*2 - 8);
+      doc.roundedRect(M, y, W - M*2, ansLines.length * 5 + 6, 2, 2, 'FD');
+      doc.setTextColor(245, 197, 24);
+      doc.setFontSize(9);
+      doc.text(ansLines, M + 4, y + 5);
+      y += ansLines.length * 5 + 12;
+
+      // Explanation
+      doc.setFillColor(15, 25, 45);
+      doc.setDrawColor(255, 123, 0);
+      doc.setLineWidth(0.5);
+      const expLines = doc.splitTextToSize(`Pembahasan: ${q.explain}`, W - M*2 - 10);
+      const expH = expLines.length * 5 + 10;
+      doc.roundedRect(M, y, W - M*2, expH, 2, 2, 'FD');
+      doc.setLineWidth(1);
+      doc.setDrawColor(255, 123, 0);
+      doc.line(M, y, M, y + expH);
+      doc.setTextColor(200, 210, 230);
+      doc.setFontSize(9);
+      doc.text(expLines, M + 6, y + 6);
+    });
+
+    const filename = `Hasil_Kuis_MekanikaTeknik_P10_${student.nim}.pdf`;
+    doc.save(filename);
+
+  } catch(err) {
+    console.error(err);
+    alert('Terjadi error saat membuat PDF. Silakan coba lagi.');
+  }
+
+  btn.textContent = '⬇ Unduh Hasil & Pembahasan (PDF)';
+  btn.disabled = false;
+}
+</script>
+</body>
+</html>
